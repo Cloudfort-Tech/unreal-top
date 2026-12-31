@@ -1118,8 +1118,9 @@ void UTopClient::WaitForMatch(const FString& QueueId, const FTopJoinRequest& Joi
 			if (!Reply.bOk)
 			{
 				// A refused join is a refused join: the queue is missing, the party is too large, the
-				// credential is wrong. Nothing about the next poll changes that.
-				if (bMayBeQueued && Reply.StatusCode == 0)
+				// credential is wrong. Nothing about the next poll changes that. A lost answer or a
+				// server error is less certain, so the queue is left in case the join went through.
+				if (bMayBeQueued)
 				{
 					LeaveQueue(QueueId, Account, FTopOnStatus());
 				}
