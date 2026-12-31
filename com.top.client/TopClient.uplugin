@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Top Leaderboards Client",
+	"Description": "Blueprint-friendly client for the Top service: leaderboards, ELO ratings and matchmaking over plain HTTP/JSON. Report scores and match results, read ranked pages and percentiles, run a queue search with a progress callback, and mint player tokens locally or through the service.",
+	"Category": "Networking",
+	"CreatedBy": "CloudFort Tech",
+	"CreatedByURL": "https://cloudfort.ir",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TopClient",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

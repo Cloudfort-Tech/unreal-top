@@ -1,0 +1,12 @@
+# Local builds of the engine-free core (tests-standalone/build-and-test.bat).
+/build/
+/tests-standalone/build/
+
+# Unreal Engine intermediates, if the plugin is opened from this folder.
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+*.vcxproj
+*.vcxproj.filters
