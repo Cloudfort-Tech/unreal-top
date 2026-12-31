@@ -246,6 +246,7 @@ private:
 	FString SearchPlayerId;
 	double SearchDeadline = 0.0;
 	double SearchBudget = 0.0;
+	int32 IdlePolls = 0;
 
 	/// Changes whenever a search starts or ends, so a late answer can tell that it is stale.
 	uint32 SearchGeneration = 0;

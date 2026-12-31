@@ -151,6 +151,10 @@ struct TOPCLIENT_API FTopEntry
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	int32 Losses = 0;
 
+	/// 0 when the service is too old to report it.
+	UPROPERTY(BlueprintReadOnly, Category = "Top")
+	int32 Draws = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	int32 Streak = 0;
 
@@ -240,6 +244,10 @@ struct TOPCLIENT_API FTopPlayerRank
 
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	int32 Losses = 0;
+
+	/// 0 when the service is too old to report it.
+	UPROPERTY(BlueprintReadOnly, Category = "Top")
+	int32 Draws = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	int32 Streak = 0;
@@ -567,7 +575,8 @@ struct TOPCLIENT_API FTopMatch
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	TArray<FString> Players;
 
-	/// One entry per player, empty for a solo search: keep a party on one side.
+	/// One entry per player, empty for a solo search: keep a party on one side. A player token may see
+	/// other parties as stand-ins such as `other-party-1`, so compare these within one match only.
 	UPROPERTY(BlueprintReadOnly, Category = "Top")
 	TArray<FString> PartyIds;
 
@@ -585,7 +594,8 @@ struct TOPCLIENT_API FTopMatch
 	FString ExpiresAt;
 };
 
-/// What a search looks like right now: `waiting` with a position, `matched` with a whole match, or `idle`.
+/// What a search looks like right now: `waiting` with a position, `matched` with a whole match, or
+/// `idle` when the service is not searching for this player (any more).
 USTRUCT(BlueprintType)
 struct TOPCLIENT_API FTopMatchStatus
 {

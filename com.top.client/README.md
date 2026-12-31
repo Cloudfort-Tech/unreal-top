@@ -120,7 +120,10 @@ loop described below, built from `JoinQueue`, `GetMatchStatus` and `LeaveQueue`.
    as itself. A poll slower than the interval is waited for; two never overlap.
 6. At the deadline: leaves the queue, then reports `StatusCode 408` with `no match in <queue> within
    <ms>`.
-7. On `matched` with a match: ends with that `FTopMatch`.
+7. On two `idle` answers in a row: the service has stopped searching for this player, usually because
+   the join's `MaxWaitMs` passed. Leaves the queue and reports `StatusCode 408` without waiting for
+   the rest of the budget. A single `idle` is not enough, since a pairing can cause one.
+8. On `matched` with a match: ends with that `FTopMatch`.
 
 `CancelMatchSearch` ends the same way but with `499` and "the search was cancelled by the caller",
 and also leaves the queue. It works while the join is still unanswered too: the queue is then left as
@@ -129,6 +132,22 @@ Destroying the component leaves the queue without running the callback. One sear
 component — a second `WaitForMatch` while one runs is refused locally.
 
 `TimeoutSeconds` of `-1` (or `0`) means: the join's `MaxWaitMs` if it is above zero, else `MatchWaitSeconds`.
+
+A `PartyId` lets whoever knows it join that party, so generate a random one and share it with the
+members only, and send the same `PartySize` from every member. Newer versions of the service answer
+409 to a member who sends another size or finds the party full. With a player token they also show
+other parties in `FTopMatch::PartyIds` as `other-party-1`, `other-party-2` and so on.
+
+## Match results
+
+Report a draw with an empty `Winner`, or with `bDraw` and `bHasDraw` set. Newer versions of the
+service refuse with 400 a winner who is not in `Players`, a player listed twice, and a draw that
+names a winner. They also count draws, in `Draws` on `FTopEntry` and `FTopPlayerRank`; it stays 0
+when the service does not send it.
+
+A leaderboard with a `TtlSeconds` expires that long after it was last announced with
+`CreateLeaderboard`; scores do not extend it. On newer versions its values, counters and history
+expire with it.
 
 ## Tokens and identifiers
 

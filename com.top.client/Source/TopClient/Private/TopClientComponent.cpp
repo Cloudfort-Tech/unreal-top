@@ -202,6 +202,7 @@ namespace
 		Entry.Tier = Str(Json, TEXT("tier"));
 		Entry.Wins = Integer(Json, TEXT("wins"));
 		Entry.Losses = Integer(Json, TEXT("losses"));
+		Entry.Draws = Integer(Json, TEXT("draws"));
 		Entry.Streak = Integer(Json, TEXT("streak"));
 		Entry.BestStreak = Integer(Json, TEXT("best_streak"));
 		Entry.Games = Integer(Json, TEXT("games"));
@@ -224,6 +225,7 @@ namespace
 		Rank.Tier = Str(Json, TEXT("tier"));
 		Rank.Wins = Integer(Json, TEXT("wins"));
 		Rank.Losses = Integer(Json, TEXT("losses"));
+		Rank.Draws = Integer(Json, TEXT("draws"));
 		Rank.Streak = Integer(Json, TEXT("streak"));
 		Rank.BestStreak = Integer(Json, TEXT("best_streak"));
 		Rank.Games = Integer(Json, TEXT("games"));
@@ -1214,14 +1216,22 @@ void UTopClient::PollSearch()
 				return;
 			}
 
-			if (FPlatformTime::Seconds() >= SearchDeadline)
+			// The service no longer has this search: its own deadline passed, or the account left the
+			// queue. One idle answer is not proof, since it can fall between a pairing leaving the queue
+			// and its match being readable, so a second one in a row has to agree.
+			IdlePolls = Status.Status == TEXT("idle") ? IdlePolls + 1 : 0;
+			const bool bSearchGone = IdlePolls >= 2;
+
+			if (bSearchGone || FPlatformTime::Seconds() >= SearchDeadline)
 			{
 				FTopReply Timeout;
 				Timeout.Action = Action;
 				Timeout.bOk = false;
 				Timeout.StatusCode = 408;
-				Timeout.Error = FString::Printf(TEXT("no match in %s within %dms"), *SearchQueueId,
-					FMath::CeilToInt32(SearchBudget * 1000.0));
+				Timeout.Error = bSearchGone
+					? FString::Printf(TEXT("no match in %s: the service is no longer searching for this player"), *SearchQueueId)
+					: FString::Printf(TEXT("no match in %s within %dms"), *SearchQueueId,
+						FMath::CeilToInt32(SearchBudget * 1000.0));
 
 				// A queue that will not take the leave is not worth a second error, but a player who
 				// stopped looking should not stay in the pool.
@@ -1243,6 +1253,7 @@ void UTopClient::ResetSearch()
 	++SearchGeneration;
 	bSearching = false;
 	bPollInFlight = false;
+	IdlePolls = 0;
 
 	SearchCallback = FTopOnMatch();
 	SearchStatusCallback = FTopOnMatchStatus();
